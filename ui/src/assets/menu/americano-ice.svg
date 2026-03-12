@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eef2ff"/>
+      <stop offset="1" stop-color="#f8fafc"/>
+    </linearGradient>
+    <linearGradient id="cup" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e5e7eb"/>
+    </linearGradient>
+    <linearGradient id="coffee" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7c4a2d"/>
+      <stop offset="1" stop-color="#3b2214"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect width="640" height="360" rx="28" fill="url(#bg)"/>
+  <circle cx="520" cy="82" r="34" fill="#2563eb" opacity="0.16"/>
+  <circle cx="92" cy="270" r="46" fill="#2563eb" opacity="0.10"/>
+
+  <g filter="url(#shadow)">
+    <path d="M240 86 h160 l-16 210 a24 24 0 0 1-24 22H280a24 24 0 0 1-24-22L240 86z" fill="#ffffff" opacity="0.88" stroke="#c7d2fe" stroke-width="4"/>
+    <path d="M258 116 h124 l-14 162 a18 18 0 0 1-18 16h-60a18 18 0 0 1-18-16l-14-162z" fill="url(#coffee)" opacity="0.78"/>
+    <g opacity="0.9">
+      <rect x="285" y="138" width="36" height="28" rx="6" fill="#e0f2fe" stroke="#93c5fd"/>
+      <rect x="334" y="156" width="34" height="26" rx="6" fill="#e0f2fe" stroke="#93c5fd"/>
+      <rect x="303" y="190" width="38" height="30" rx="6" fill="#e0f2fe" stroke="#93c5fd"/>
+      <rect x="350" y="206" width="34" height="26" rx="6" fill="#e0f2fe" stroke="#93c5fd"/>
+    </g>
+    <path d="M335 52 l18 0 v46 c0 10-8 18-18 18s-18-8-18-18V52z" fill="#2563eb" opacity="0.85"/>
+    <rect x="246" y="78" width="148" height="20" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
+  </g>
+</svg>
