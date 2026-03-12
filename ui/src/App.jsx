@@ -84,6 +84,8 @@ const MENU = [
   },
 ]
 
+const ADMIN_STOCK_MENU_IDS = ['americano-ice', 'americano-hot', 'cafelatte']
+
 function optionLabel(opt) {
   const sign = opt.price >= 0 ? '+' : '-'
   return `${opt.name} (${sign}${formatKRW(Math.abs(opt.price))})`
@@ -221,9 +223,155 @@ function Cart({ items, total, onSubmit }) {
   )
 }
 
+function stockStatus(qty) {
+  if (qty <= 0) return { label: '품절', tone: 'danger' }
+  if (qty < 5) return { label: '주의', tone: 'warn' }
+  return { label: '정상', tone: 'ok' }
+}
+
+function formatKoreanDateTime(date) {
+  const d = new Date(date)
+  const month = d.getMonth() + 1
+  const day = d.getDate()
+  const hours = d.getHours().toString().padStart(2, '0')
+  const minutes = d.getMinutes().toString().padStart(2, '0')
+  return `${month}월 ${day}일 ${hours}:${minutes}`
+}
+
+function AdminPage({ menu, inventory, setInventory, orders, setOrders }) {
+  const dashboard = useMemo(() => {
+    const total = orders.length
+    const received = orders.filter((o) => o.status === 'received').length
+    const making = orders.filter((o) => o.status === 'making').length
+    const done = orders.filter((o) => o.status === 'done').length
+    return { total, received, making, done }
+  }, [orders])
+
+  const stockMenus = useMemo(
+    () => menu.filter((m) => ADMIN_STOCK_MENU_IDS.includes(m.id)),
+    [menu],
+  )
+
+  function changeStock(menuId, delta) {
+    setInventory((prev) => {
+      const next = new Map(prev)
+      const current = next.get(menuId) ?? 0
+      next.set(menuId, Math.max(0, current + delta))
+      return next
+    })
+  }
+
+  function startMaking(orderId) {
+    setOrders((prev) =>
+      prev.map((o) => (o.id === orderId ? { ...o, status: 'making' } : o)),
+    )
+  }
+
+  return (
+    <div className="admin">
+      <section className="panel" aria-label="관리자 대시보드">
+        <div className="panel__title">관리자 대시보드</div>
+        <div className="dashboard">
+          <div className="dashboard__item">
+            <div className="dashboard__label">총 주문</div>
+            <div className="dashboard__value">{dashboard.total}</div>
+          </div>
+          <div className="dashboard__item">
+            <div className="dashboard__label">주문 접수</div>
+            <div className="dashboard__value">{dashboard.received}</div>
+          </div>
+          <div className="dashboard__item">
+            <div className="dashboard__label">제조 중</div>
+            <div className="dashboard__value">{dashboard.making}</div>
+          </div>
+          <div className="dashboard__item">
+            <div className="dashboard__label">제조 완료</div>
+            <div className="dashboard__value">{dashboard.done}</div>
+          </div>
+        </div>
+      </section>
+
+      <section className="panel" aria-label="재고 현황">
+        <div className="panel__title">재고 현황</div>
+        <div className="stock">
+          {stockMenus.map((m) => {
+            const qty = inventory.get(m.id) ?? 0
+            const st = stockStatus(qty)
+            return (
+              <div className="stock__item" key={m.id}>
+                <div className="stock__name">{m.name}</div>
+                <div className="stock__meta">
+                  <div className="stock__qty">{qty}개</div>
+                  <span className={`badge badge--${st.tone}`}>{st.label}</span>
+                </div>
+                <div className="stock__actions" aria-label={`${m.name} 재고 조정`}>
+                  <button type="button" className="btn btn--ghost" onClick={() => changeStock(m.id, +1)}>
+                    +
+                  </button>
+                  <button type="button" className="btn btn--ghost" onClick={() => changeStock(m.id, -1)}>
+                    -
+                  </button>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </section>
+
+      <section className="panel" aria-label="주문 현황">
+        <div className="panel__title">주문 현황</div>
+
+        {orders.length === 0 ? (
+          <div className="empty">현재 주문이 없습니다.</div>
+        ) : (
+          <ul className="orders" aria-label="주문 리스트">
+            {orders.map((o) => (
+              <li key={o.id} className="orders__row">
+                <div className="orders__time">{formatKoreanDateTime(o.createdAt)}</div>
+                <div className="orders__menu">{o.summary}</div>
+                <div className="orders__amount">{formatKRW(o.amount)}</div>
+                <div className="orders__action">
+                  {o.status === 'received' ? (
+                    <button type="button" className="btn btn--primary" onClick={() => startMaking(o.id)}>
+                      제조 시작
+                    </button>
+                  ) : (
+                    <span className={`badge badge--${o.status === 'making' ? 'info' : 'ok'}`}>
+                      {o.status === 'making' ? '제조 중' : '제조 완료'}
+                    </span>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  )
+}
+
 function App() {
   const [activeTab, setActiveTab] = useState('order')
   const [cart, setCart] = useState(() => new Map())
+
+  const [inventory, setInventory] = useState(
+    () =>
+      new Map([
+        ['americano-ice', 10],
+        ['americano-hot', 10],
+        ['cafelatte', 10],
+      ]),
+  )
+
+  const [orders, setOrders] = useState(() => [
+    {
+      id: 'o-001',
+      createdAt: new Date(Date.now() - 1000 * 60 * 12).toISOString(),
+      summary: '아메리카노(ICE) x 1',
+      amount: 4000,
+      status: 'received',
+    },
+  ])
 
   const cartItems = useMemo(() => {
     const items = []
@@ -287,12 +435,13 @@ function App() {
             <Cart items={cartItems} total={total} onSubmit={handleSubmit} />
           </>
         ) : (
-          <section className="placeholder" aria-label="관리자 화면 자리">
-            <div className="placeholder__box">
-              <div className="placeholder__title">관리자</div>
-              <p className="placeholder__desc">관리자 화면은 다음 단계에서 구현합니다.</p>
-            </div>
-          </section>
+          <AdminPage
+            menu={MENU}
+            inventory={inventory}
+            setInventory={setInventory}
+            orders={orders}
+            setOrders={setOrders}
+          />
         )}
       </main>
     </div>
