@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import * as api from './api.js'
 import { Header } from './components/Header.jsx'
 import { Toast } from './components/Toast.jsx'
-import { MENU_IMAGES } from './data/menu.js'
+import { MENU_IMAGES, ADMIN_STOCK_MENU_IDS } from './data/menu.js'
 import { formatKRW } from './utils/format.js'
 import { optionIdsFromCartKey } from './utils/cart.js'
 import { AdminPage } from './pages/AdminPage.jsx'
@@ -32,11 +32,14 @@ function App() {
     api
       .getMenus()
       .then((list) => {
+        const allowed = new Set(ADMIN_STOCK_MENU_IDS)
         setMenu(
-          list.map((m) => ({
-            ...m,
-            imageSrc: MENU_IMAGES[m.id] || m.imageUrl || '',
-          }))
+          list
+            .filter((m) => allowed.has(m.id))
+            .map((m) => ({
+              ...m,
+              imageSrc: MENU_IMAGES[m.id] || m.imageUrl || '',
+            }))
         )
       })
       .catch((e) => setMenuError(e?.message || '메뉴를 불러오지 못했습니다.'))

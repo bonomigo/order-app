@@ -103,33 +103,28 @@
   border-radius: var(--radius);
   overflow: hidden;
   box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
 }
 
 .card__image {
-  height: 120px;
-  background:
-    linear-gradient(135deg, rgba(37, 99, 235, 0.12), rgba(37, 99, 235, 0.04)),
-    repeating-linear-gradient(
-      135deg,
-      rgba(17, 24, 39, 0.06),
-      rgba(17, 24, 39, 0.06) 2px,
-      transparent 2px,
-      transparent 14px
-    );
+  flex-shrink: 0;
+  height: 140px;
+  background: var(--border);
   border-bottom: 1px solid var(--border);
-  display: grid;
-  place-items: center;
-  padding: 10px 12px;
+  overflow: hidden;
 }
 
 .card__image img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  border-radius: 10px;
+  object-fit: cover;
+  display: block;
+  vertical-align: middle;
 }
 
 .card__body {
+  flex: 1;
   padding: 14px 14px 12px;
   display: grid;
   gap: 8px;

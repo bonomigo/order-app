@@ -11,7 +11,7 @@ import { join, dirname } from 'path'
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const migrationsDir = join(__dirname, 'migrations')
 
-const files = ['001_schema.sql', '002_seed.sql']
+const files = ['001_schema.sql', '002_seed.sql', '003_update_menu_images.sql', '004_remove_extra_menus.sql', '005_clear_orders.sql']
 
 const pool = getPool()
 for (const f of files) {
