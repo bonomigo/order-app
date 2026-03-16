@@ -14,7 +14,9 @@ export function getPool() {
     if (connectionString.includes(':@') || /:\s*@/.test(connectionString)) {
       throw new Error('DATABASE_URL에 비밀번호가 비어 있습니다. 예: postgres://order_app:비밀번호@localhost:5432/order_app')
     }
-    pool = new Pool({ connectionString })
+    const isLocal = /localhost|127\.0\.0\.1/.test(connectionString)
+    const ssl = isLocal ? false : { rejectUnauthorized: false }
+    pool = new Pool({ connectionString, ssl })
   }
   return pool
 }
