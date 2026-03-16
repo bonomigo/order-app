@@ -75,3 +75,13 @@ export const MENU = [
 ]
 
 export const ADMIN_STOCK_MENU_IDS = ['americano-ice', 'americano-hot', 'cafelatte']
+
+/** API 메뉴에 로컬 이미지 붙일 때 사용 (id -> import된 이미지) */
+export const MENU_IMAGES = {
+  'americano-ice': imgAmericanoIce,
+  'americano-hot': imgAmericanoHot,
+  cafelatte: imgCafeLatte,
+  'vanilla-latte': imgVanillaLatte,
+  mocha: imgMocha,
+  coldbrew: imgColdBrew,
+}

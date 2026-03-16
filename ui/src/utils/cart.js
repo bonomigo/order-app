@@ -3,6 +3,12 @@ export function cartKey(menuId, optionIds) {
   return `${menuId}__${normalized}`
 }
 
+/** cart key에서 optionIds 배열 복원 (API 요청용) */
+export function optionIdsFromCartKey(key) {
+  const part = key.split('__')[1]
+  return part ? part.split(',').filter(Boolean) : []
+}
+
 export function calcUnitPrice(menu, optionIds) {
   const addOn = optionIds.reduce((sum, optId) => {
     const opt = menu.options.find((o) => o.id === optId)

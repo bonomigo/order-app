@@ -176,12 +176,9 @@ export function OrderPage({ menu, cart, setCart, onToast, onCreateOrder }) {
     })
   }
 
-  function submit() {
-    const result = onCreateOrder?.(cartItems, total)
-    if (result?.ok) {
-      onToast?.({ type: 'success', message: `주문이 접수되었습니다. (${formatKRW(total)})` })
-      setCart(new Map())
-    } else if (result?.message) {
+  async function submit() {
+    const result = await onCreateOrder?.(cartItems, total)
+    if (!result?.ok && result?.message) {
       onToast?.({ type: 'error', message: result.message, durationMs: 3200 })
     }
   }

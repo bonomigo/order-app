@@ -1,6 +1,8 @@
 import cors from 'cors'
 import express from 'express'
 import { dbHealthcheck } from './db.js'
+import menusRouter, { getInventory } from './routes/menus.js'
+import ordersRouter from './routes/orders.js'
 
 export function createApp() {
   const app = express()
@@ -37,14 +39,9 @@ export function createApp() {
     }
   })
 
-  // TODO: PRD의 API 설계에 맞춰 라우트 추가
-  // GET /api/menus
-  // POST /api/orders
-  // GET /api/orders
-  // GET /api/orders/:orderId
-  // PATCH /api/orders/:orderId/status
-  // GET /api/inventory
-  // PATCH /api/menus/:menuId/stock
+  app.use('/api/menus', menusRouter)
+  app.get('/api/inventory', getInventory)
+  app.use('/api/orders', ordersRouter)
 
   return app
 }

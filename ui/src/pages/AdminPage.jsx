@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 
+import * as api from '../api.js'
 import { formatKRW, formatKoreanDateTime } from '../utils/format.js'
 import { ADMIN_STOCK_MENU_IDS } from '../data/menu.js'
 
@@ -9,7 +10,7 @@ function stockStatus(qty) {
   return { label: '정상', tone: 'ok' }
 }
 
-export function AdminPage({ menu, inventory, setInventory, orders, setOrders, onToast }) {
+export function AdminPage({ menu, inventory, setInventory, orders, setOrders, onToast, refetchAdmin }) {
   const dashboard = useMemo(() => {
     const total = orders.length
     const received = orders.filter((o) => o.status === 'received').length
@@ -23,23 +24,33 @@ export function AdminPage({ menu, inventory, setInventory, orders, setOrders, on
     [menu],
   )
 
-  function changeStock(menuId, delta) {
-    setInventory((prev) => {
-      const next = new Map(prev)
-      const current = next.get(menuId) ?? 0
-      next.set(menuId, Math.max(0, current + delta))
-      return next
-    })
+  async function changeStock(menuId, delta) {
+    try {
+      await api.patchMenuStock(menuId, { delta })
+      refetchAdmin?.()
+    } catch (e) {
+      onToast?.({ type: 'error', message: e?.data?.error || e?.message || '재고 변경에 실패했습니다.' })
+    }
   }
 
-  function startMaking(orderId) {
-    setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status: 'making' } : o)))
-    onToast?.({ type: 'info', message: '제조를 시작했습니다.' })
+  async function startMaking(orderId) {
+    try {
+      await api.patchOrderStatus(orderId, 'MAKING')
+      onToast?.({ type: 'info', message: '제조를 시작했습니다.' })
+      refetchAdmin?.()
+    } catch (e) {
+      onToast?.({ type: 'error', message: e?.data?.error || e?.message || '상태 변경에 실패했습니다.' })
+    }
   }
 
-  function finish(orderId) {
-    setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status: 'done' } : o)))
-    onToast?.({ type: 'success', message: '제조 완료 처리했습니다.' })
+  async function finish(orderId) {
+    try {
+      await api.patchOrderStatus(orderId, 'DONE')
+      onToast?.({ type: 'success', message: '제조 완료 처리했습니다.' })
+      refetchAdmin?.()
+    } catch (e) {
+      onToast?.({ type: 'error', message: e?.data?.error || e?.message || '상태 변경에 실패했습니다.' })
+    }
   }
 
   return (
